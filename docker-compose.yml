@@ -1,0 +1,30 @@
+# MusicDownloader – eigene Compose-Datei, getrennt von Navidrome.
+# Pfade anpassen, dann: docker compose up -d
+services:
+  music-downloader:
+    image: ghcr.io/kuebelben/music-downloader:latest
+    container_name: music-downloader
+    user: "1000:1000"            # derselbe Benutzer wie bei Navidrome
+    ports:
+      - "8095:8095"
+    restart: unless-stopped
+    volumes:
+      # Links der Ordner auf dem Server, rechts der Name, unter dem der Container ihn sieht
+      - /pfad/zu/musik:/music         # Navidromes Musikordner, hier landen die Songs
+      - /pfad/zu/downloader:/data     # eigene Daten, vorher anlegen
+    networks: [default, navidrome]
+    # environment:
+    #   DOWNLOADER_NAVIDROME_URL: http://navidrome:4533   # Standard
+    #   TZ: Europe/Berlin                                 # Standard
+    #   # Ordner und Dateiname der Songs. Möglich sind: {artist} {album_artist} {album}
+    #   # {title} {track} {disc} {year} {genre} {playlist}
+    #   DOWNLOADER_TRACK_TEMPLATE: "{album_artist}/{album}/{track} - {title}"   # Standard
+    #   # cookies.txt eines YouTube-Kontos, nur nötig für Songs mit Altersbeschränkung:
+    #   DOWNLOADER_YOUTUBE_COOKIES: /data/cookies.txt
+
+networks:
+  # Navidromes Netzwerk, damit die Anmeldung bei Navidrome klappt.
+  # Name nachsehen mit: docker network ls  (meist <ordner>_default)
+  navidrome:
+    name: navidrome_default
+    external: true

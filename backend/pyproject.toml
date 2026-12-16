@@ -1,0 +1,31 @@
+[project]
+name = "music-downloader"
+version = "0.1.0"
+description = "MusicDownloader – Backend"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-dotenv",
+    "httpx",
+    # [default] bringt yt-dlp-ejs mit, beide Versionen müssen zusammenpassen
+    "yt-dlp[default]",
+    # JavaScript-Laufzeit für yt-dlp, ohne sie blockt YouTube viele Downloads
+    "deno",
+    "ytmusicapi",
+    "mutagen",
+]
+
+[project.optional-dependencies]
+# httpx2 braucht der TestClient von Starlette
+dev = ["pytest", "httpx2"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["downloader_app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

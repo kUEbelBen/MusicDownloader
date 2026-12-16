@@ -1,0 +1,21 @@
+# Was nicht ins Image soll (und den Bau nur langsamer macht)
+backup
+data
+backend/data
+backend/tests
+frontend/dist
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+
+# Geheimnisse
+**/*.db
+**/*.db-*
+**/.env
+**/cookies.txt
+
+.git
+.github
+*.md

@@ -1,0 +1,50 @@
+# Baut bei jedem Push auf main das fertige Docker-Image und legt es in die
+# GitHub Container Registry (ghcr.io). Für normale PCs/Server (amd64) und für
+# den Raspberry Pi (arm64). Wer den Downloader installiert, lädt nur dieses Image.
+name: Docker-Image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch: # erlaubt, den Bau auf GitHub auch von Hand zu starten
+
+permissions:
+  contents: read
+  packages: write # nötig, um das Image in ghcr.io abzulegen
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # QEMU ahmt arm64 nach, Buildx baut für mehrere Plattformen auf einmal
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Namen fürs Image: "latest" für main, "1.2.3" für ein Tag v1.2.3
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/music-downloader
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Zwischenspeicher auf GitHub: spätere Bauten gehen schneller
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

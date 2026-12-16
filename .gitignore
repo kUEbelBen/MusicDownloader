@@ -1,0 +1,32 @@
+# Alter Stand vor dem Umbau: enthält die echte Datenbank mit Zugangsdaten
+/backup/
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Logs
+*.log
+
+# Editoren und Betriebssystem
+.vscode/
+.idea/
+.DS_Store
+*.sw?
+
+# Daten und Geheimnisse: gehören nie ins Repository
+/data/
+/backend/data/
+*.db
+*.db-*
+.env
+cookies.txt
