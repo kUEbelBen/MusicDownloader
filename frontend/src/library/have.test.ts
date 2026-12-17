@@ -29,13 +29,24 @@ describe('albumHave', () => {
 describe('countBusy', () => {
   it('zählt wartende und laufende je Album und Playlist', () => {
     const busy = countBusy([
-      makeDownload({ status: 'queued', source: 'playlist:Mix' }),
-      makeDownload({ status: 'downloading', album_id: '71', source: 'playlist:Mix' }),
+      makeDownload({ status: 'queued', source: 'playlist:Mix', source_id: '5' }),
+      makeDownload({
+        status: 'downloading',
+        album_id: '71',
+        source: 'playlist:Mix',
+        source_id: '5',
+      }),
       makeDownload({ status: 'done' }),
     ])
     expect(busy.get('album:70')).toBe(1)
     expect(busy.get('album:71')).toBe(1)
-    expect(busy.get('playlist:Mix')).toBe(2)
+    expect(busy.get('playlist:5')).toBe(2)
+  })
+  it('trennt Playlists mit gleichem Namen', () => {
+    const busy = countBusy([
+      makeDownload({ status: 'queued', source: 'playlist:Mix', source_id: '5' }),
+    ])
+    expect(busy.has('playlist:6')).toBe(false)
   })
 })
 

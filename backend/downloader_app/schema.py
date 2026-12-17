@@ -114,6 +114,8 @@ class SearchResults(BaseModel):
 class TrackArtists(BaseModel):
     artists: list[str]
     title: str
+    cover: str | None = None  # nur, wenn das Bild aus der Liste veraltet sein kann
+    preview: bool  # auch true, wenn nur eine andere Ausgabe des Songs eine Hörprobe hat
 
 
 class ResolvedLink(BaseModel):
@@ -134,6 +136,7 @@ class Download(BaseModel):
     cover_url: str | None
     duration_ms: int | None
     source: str | None  # z. B. "playlist:Name"
+    source_id: str | None  # Deezer-ID dazu, fehlt bei älteren Einträgen
     status: Status
     error: str | None  # bei "done": Datei war schon da
     file_path: str | None

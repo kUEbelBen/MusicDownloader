@@ -27,7 +27,7 @@ _info: dict[str, dict] = {}  # track_id -> {"youtube_id", "youtube_title"}
 
 def preview_url(track_id: str) -> str | None:
     """Frische Vorschau-Adresse – Deezer signiert sie nur für ~15 Minuten."""
-    return catalog._get(f"/track/{track_id}", fresh=True).get("preview") or None
+    return catalog.preview_url(catalog._get(f"/track/{track_id}", fresh=True), fresh=True)
 
 
 def audio_path(track_id: str) -> Path:

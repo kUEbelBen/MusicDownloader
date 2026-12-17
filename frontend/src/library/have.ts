@@ -26,14 +26,17 @@ export function albumHave(counts: DownloadsState['albums'], id: string, key: str
   return Math.max(counts.ids[id] ?? 0, counts.names[key] ?? 0)
 }
 
-/** Laufende Downloads je Album-ID ("album:12") und je Playlist ("playlist:Name"). */
+/**
+ * Laufende Downloads je Album ("album:12") und je Playlist ("playlist:34"). Immer nach der
+ * Deezer-ID, nicht nach dem Namen: Viele Playlists heißen gleich, z. B. "Frenchcore Top 50".
+ */
 export function countBusy(items: Download[]): Map<string, number> {
   const busy = new Map<string, number>()
   const add = (key: string) => busy.set(key, (busy.get(key) ?? 0) + 1)
   for (const d of items) {
     if (!isActive(d)) continue
     if (d.album_id) add(`album:${d.album_id}`)
-    if (d.source?.startsWith('playlist:')) add(d.source)
+    if (d.source_id && d.source?.startsWith('playlist:')) add(`playlist:${d.source_id}`)
   }
   return busy
 }

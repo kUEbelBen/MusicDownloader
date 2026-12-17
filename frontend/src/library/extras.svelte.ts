@@ -5,18 +5,25 @@
  *
  * Schlägt etwas fehl, bleibt einfach stehen, was schon da war.
  */
-import { SvelteMap } from 'svelte/reactivity'
+import { SvelteMap, SvelteSet } from 'svelte/reactivity'
 
-import { albumArtists, albumDates, detail, trackArtists } from '../api/client'
+import { albumArtists, albumDates, detail, trackArtists, type Track } from '../api/client'
 
 /** Titel-ID → alle Künstler (leer: nur einer, steht schon da) */
 export const artistsOfTrack = new SvelteMap<string, string[]>()
+/** Titel-ID → aktuelles Cover, nur wo die Adresse aus der Liste veraltet sein kann */
+export const coverOfTrack = new SvelteMap<string, string>()
+/** Gesperrte Titel, zu denen eine neuere Ausgabe doch eine Vorschau hat */
+const previewFound = new SvelteSet<string>()
 /** Album-ID → alle Hauptkünstler (leer: nur einer) */
 export const artistsOfAlbum = new SvelteMap<string, string[]>()
 /** Album-ID → ursprüngliches Datum (leer: keins gefunden) */
 export const dateOfAlbum = new SvelteMap<string, string>()
 /** Album-ID → Titelanzahl, wo die Liste keine nennt */
 export const totalOfAlbum = new SvelteMap<string, number>()
+
+/** Gibt es 30 Sekunden zum Reinhören? */
+export const hasPreview = (track: Track) => track.preview || previewFound.has(track.id)
 
 // Wird gerade geladen, damit nichts doppelt angefragt wird
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- die Anzeige hängt nicht daran
@@ -42,11 +49,16 @@ async function fill<T>(
   }
 }
 
-/** Listen nennen pro Song nur den Hauptkünstler: die Gäste nachladen. */
+/** Listen nennen pro Song nur den Hauptkünstler: die Gäste nachladen, bei gesperrten auch Cover und Vorschau. */
 export function loadTrackArtists(ids: string[]): Promise<void> {
   return fill('track', ids, artistsOfTrack, 25, async (batch) => {
     const found = await trackArtists(batch)
-    for (const id of batch) artistsOfTrack.set(id, found[id]?.artists ?? [])
+    for (const id of batch) {
+      artistsOfTrack.set(id, found[id]?.artists ?? [])
+      const cover = found[id]?.cover
+      if (cover) coverOfTrack.set(id, cover)
+      if (found[id]?.preview) previewFound.add(id)
+    }
   })
 }
 

@@ -547,6 +547,8 @@ export interface components {
             duration_ms: number | null;
             /** Source */
             source: string | null;
+            /** Source Id */
+            source_id: string | null;
             /**
              * Status
              * @enum {string}
@@ -840,6 +842,10 @@ export interface components {
             artists: string[];
             /** Title */
             title: string;
+            /** Cover */
+            cover?: string | null;
+            /** Preview */
+            preview: boolean;
         };
         /** UserInfo */
         UserInfo: {

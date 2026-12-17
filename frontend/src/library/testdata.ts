@@ -12,6 +12,7 @@ export function makeDownload(changes: Partial<Download> = {}): Download {
     cover_url: null,
     duration_ms: 180_000,
     source: null,
+    source_id: null,
     status: 'done',
     error: null,
     file_path: '/music/dna.m4a',

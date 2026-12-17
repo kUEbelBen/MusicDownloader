@@ -3,6 +3,7 @@
  * wie beim Download). Es gibt genau einen Player für die ganze Seite.
  */
 import { prepareSong, previewUrl, songUrl, type ListenInfo, type Track } from '../api/client'
+import { hasPreview } from '../library/extras.svelte'
 import { messageOf, toast } from '../toasts.svelte'
 
 export type Mode = 'preview' | 'full'
@@ -73,7 +74,7 @@ class Player {
   /** Knopf an der Songzeile: Vorschau starten, beim laufenden Song Pause oder weiter. */
   tap(track: Track): void {
     if (this.track?.id === track.id) this.toggle()
-    else if (track.preview) this.#preview(track)
+    else if (hasPreview(track)) this.#preview(track)
     else void this.full(track)
   }
 
@@ -97,7 +98,7 @@ class Player {
     } catch (error) {
       if (request !== this.#request) return
       toast(messageOf(error), true)
-      if (track.preview) this.#preview(track)
+      if (hasPreview(track)) this.#preview(track)
       else this.stop()
     }
   }

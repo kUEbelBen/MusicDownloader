@@ -50,7 +50,7 @@
   const mark = $derived(
     item.type === 'album'
       ? badge(library.busy.get(`album:${item.id}`) ?? 0, have, total)
-      : badge(library.busy.get(`playlist:${item.title}`) ?? 0, 0, null),
+      : badge(library.busy.get(`playlist:${item.id}`) ?? 0, 0, null),
   )
 
   // Nur nachfragen, wenn vom Album schon etwas geladen ist und die Anzahl fehlt

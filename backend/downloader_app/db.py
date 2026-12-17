@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS downloads (
     finished_at  TEXT,
     genre        TEXT,            -- "Hip-Hop/Rap; Pop Rap"; NULL = Genre-Suche steht noch aus, "" = nichts gefunden
     album_id     TEXT,            -- Deezer-ID des Albums
-    username     TEXT             -- wer den Download gestartet hat
+    username     TEXT,            -- wer den Download gestartet hat
+    source_id    TEXT             -- Deezer-ID zu source; NULL bei einzelnen Songs und älteren Einträgen
 );
 CREATE INDEX IF NOT EXISTS idx_downloads_track ON downloads(track_id);
 CREATE TABLE IF NOT EXISTS sessions (
@@ -86,6 +87,9 @@ def init_db():
     path.chmod(0o600)
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # CREATE TABLE IF NOT EXISTS ändert eine vorhandene Tabelle nicht: neue Spalten nachrüsten
+        if "source_id" not in {r["name"] for r in conn.execute("PRAGMA table_info(downloads)")}:
+            conn.execute("ALTER TABLE downloads ADD COLUMN source_id TEXT")
         # Downloads, die beim letzten Beenden noch liefen, gelten als abgebrochen.
         conn.execute(
             "UPDATE downloads SET status='error', error='Abgebrochen (Server neu gestartet)' "
@@ -128,14 +132,16 @@ def delete_session(sid: str):
 
 # ---------- Downloads ----------
 
-def add_download(track: dict, source: str | None, username: str | None = None) -> int:
+def add_download(track: dict, source: str | None, username: str | None = None,
+                 source_id: str | None = None) -> int:
     with connect() as conn:
         cur = conn.execute(
             "INSERT INTO downloads(track_id, title, artist, album, album_id, cover_url, duration_ms, "
-            "source, username, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued')",
+            "source, username, source_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'queued')",
             (
                 track["id"], track["title"], ", ".join(track["artists"]), track.get("album"),
                 track.get("album_id"), track.get("cover"), track.get("duration_ms"), source, username,
+                source_id,
             ),
         )
         return cur.lastrowid

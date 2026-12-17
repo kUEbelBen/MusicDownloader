@@ -230,7 +230,8 @@ def _tag(path: Path, track: dict):
         audio["----:com.apple.iTunes:ISRC"] = track["isrc"].encode()
     if track.get("cover"):
         try:
-            img = httpx.get(track["cover"], timeout=20).content
+            # raise_for_status: Für fehlende Bilder leitet Deezer um, das ergäbe ein leeres Cover
+            img = httpx.get(track["cover"], timeout=20).raise_for_status().content
             audio["covr"] = [MP4Cover(img, imageformat=MP4Cover.FORMAT_JPEG)]
         except httpx.HTTPError:
             pass
@@ -348,8 +349,10 @@ def _songs(count: int) -> str:
 
 
 def enqueue(tracks: list[dict], source: str | None = None, playlist: str | None = None,
-            force: bool = False, user: dict | None = None, add_to: str | None = None) -> dict:
+            force: bool = False, user: dict | None = None, add_to: str | None = None,
+            source_id: str | None = None) -> dict:
     """Stellt Titel in die Warteschlange. Bereits geladene Titel werden übersprungen.
+    source, source_id: woher die Titel kommen, z. B. "playlist:Name" und die Deezer-ID dazu.
     playlist: eine Deezer-Playlist wird geladen (Navidrome-Playlist, Platzhalter {playlist}).
     add_to: in diese Navidrome-Playlist des Benutzers packen (statt in eine namens playlist)."""
     queued, skipped, futures = 0, 0, []
@@ -361,7 +364,7 @@ def enqueue(tracks: list[dict], source: str | None = None, playlist: str | None 
             skipped += 1
             row_ids.append(existing["id"])
             continue
-        did = db.add_download(t, source, (user or {}).get("username"))
+        did = db.add_download(t, source, (user or {}).get("username"), source_id)
         row_ids.append(did)
         fut = _executor.submit(_run, did, t, playlist, retag)
         _futures[did] = fut

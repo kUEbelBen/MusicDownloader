@@ -2,7 +2,7 @@
   /** Leiste am unteren Rand, solange etwas zu hören ist. */
   import { player } from '../audio/player.svelte'
   import { duration } from '../format'
-  import { artistsOfTrack } from '../library/extras.svelte'
+  import { artistsOfTrack, coverOfTrack } from '../library/extras.svelte'
   import Cover from './Cover.svelte'
   import Icon from './Icon.svelte'
   import Range from './Range.svelte'
@@ -42,7 +42,7 @@
 {#if track}
   <section aria-label="Probehören" bind:clientHeight={height}>
     <div class="top">
-      <div class="cover"><Cover url={track.cover} size={48} /></div>
+      <div class="cover"><Cover url={coverOfTrack.get(track.id) ?? track.cover} size={48} /></div>
       <div class="tx">
         <b>{track.title}</b>
         <small title={what}>{artists} · {what}</small>

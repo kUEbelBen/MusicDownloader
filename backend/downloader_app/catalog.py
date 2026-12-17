@@ -236,7 +236,15 @@ class Deezer:
     def track(self, track_id: str) -> dict:
         """Vollständige Titel-Infos (für Tags): Titel + Album."""
         t = self._get(f"/track/{track_id}")
-        album = self._get(f"/album/{t['album']['id']}") if (t.get("album") or {}).get("id") else None
+        album = None
+        if (t.get("album") or {}).get("id"):
+            try:
+                album = self._get(f"/album/{t['album']['id']}")
+            except CatalogError as e:
+                # Album bei Deezer gelöscht, den Titel gibt es noch: Dann reichen Name und Jahr, die
+                # beim Titel stehen. Andere Fehler (Überlastung) weitergeben, sonst fehlten Angaben.
+                if e.status != 404:
+                    raise
         return self._track(t, self._with_original(album), complete=True)
 
     def album(self, album_id: str) -> dict:
@@ -252,15 +260,45 @@ class Deezer:
         info["tracks"] = [self._track(t, album=a) for t in tracks]
         return info
 
+    def _album_cover(self, album_id: str | None) -> str | None:
+        """Aktuelles Cover eines Albums. Playlists enthalten oft alte, inzwischen gesperrte Ausgaben
+        (readable=false). Deezer nennt dort noch die alte Bildadresse, unter der nur ein Platzhalter
+        liegt. Das richtige Cover kennt dann nur /album/{id}."""
+        if not album_id:
+            return None
+        try:
+            return self._cover(self._get(f"/album/{album_id}"))
+        except CatalogError:
+            return None
+
+    def preview_url(self, track: dict, fresh: bool = False) -> str | None:
+        """Adresse der 30-s-Vorschau zu einem Titel (Antwort von /track/{id}). Gesperrte Ausgaben
+        haben keine mehr. Dann die der neuen Ausgabe nehmen: Die ISRC ist die Kennnummer der
+        Aufnahme und bei beiden gleich."""
+        if track.get("preview") or not track.get("isrc"):
+            return track.get("preview") or None
+        try:
+            return self._get(f"/track/isrc:{track['isrc']}", fresh=fresh).get("preview") or None
+        except CatalogError:
+            return None
+
     def track_artists(self, track_ids: list[str]) -> dict[str, dict]:
         """Alle Künstler je Titel – nur wo es mehr als einer ist. Listen (Album, Playlist, Suche)
-        nennen bei Deezer nur den Hauptkünstler, z. B. „Maxwell“ statt „Maxwell, RAF Camora, Bonez MC“."""
+        nennen bei Deezer nur den Hauptkünstler, z. B. „Maxwell“ statt „Maxwell, RAF Camora, Bonez MC“.
+        Bei gesperrten Titeln kommt dazu, was die Liste nicht weiß: das aktuelle Cover (_album_cover)
+        und ob es doch eine Vorschau gibt (preview_url)."""
         def one(tid):
             try:
-                t = self._track(self._get(f"/track/{tid}"))
+                raw = self._get(f"/track/{tid}")
             except CatalogError:
                 return tid, None
-            return tid, {"artists": t["artists"], "title": t["title"]} if len(t["artists"]) > 1 else None
+            t = self._track(raw)
+            cover, preview = None, t["preview"]
+            if raw.get("readable") is False:
+                cover, preview = self._album_cover(t["album_id"]), bool(self.preview_url(raw))
+            if len(t["artists"]) < 2 and not cover and preview == t["preview"]:
+                return tid, None
+            return tid, {"artists": t["artists"], "title": t["title"], "cover": cover, "preview": preview}
         with ThreadPoolExecutor(4) as ex:
             return {tid: v for tid, v in ex.map(one, track_ids) if v}
 

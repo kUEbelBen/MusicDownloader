@@ -39,7 +39,8 @@ def start_download(req: DownloadRequest, request: Request):
 
     add_to = (req.add_to or "").strip() or None
     result = downloader.enqueue(tracks, source=source, playlist=playlist,
-                                user=request.state.user, add_to=add_to)
+                                user=request.state.user, add_to=add_to,
+                                source_id=req.id if source else None)
     return {**result, "title": data["title"], "add_to": add_to, "type": req.type}
 
 
@@ -61,7 +62,8 @@ def retry(download_id: int, request: Request):
     except CatalogError as e:
         raise HTTPException(e.status, str(e)) from e
     db.delete_download(download_id)
-    return downloader.enqueue([track], source=d["source"], force=True, user=request.state.user)
+    return downloader.enqueue([track], source=d["source"], source_id=d["source_id"], force=True,
+                              user=request.state.user)
 
 
 @router.delete("/downloads/{download_id}", dependencies=[Depends(require_admin)], response_model=Removed)

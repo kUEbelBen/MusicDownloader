@@ -23,6 +23,26 @@ def test_album_download_skips_existing_songs(user, album, no_background):
     assert (newest["username"], newest["source"]) == ("Mia", "album:Zukunft")
 
 
+def test_remembers_which_playlist(user, album, monkeypatch):
+    """Viele Playlists heißen gleich, unterscheiden kann man sie nur an der Deezer-ID."""
+    user.post("/api/download", json={"type": "playlist", "id": "5"})
+    first = user.get("/api/downloads").json()["items"][0]
+    assert (first["source"], first["source_id"]) == ("playlist:Zukunft", "5")
+    # Auch nach "Nochmal versuchen"
+    monkeypatch.setattr(catalog, "track", make_track)
+    user.post(f"/api/downloads/{first['id']}/retry")
+    assert user.get("/api/downloads").json()["items"][0]["source_id"] == "5"
+
+
+def test_old_database_gets_the_new_column():
+    add_done("/egal.m4a")
+    with db.connect() as conn:
+        conn.execute("ALTER TABLE downloads DROP COLUMN source_id")
+    db.init_db()
+    db.init_db()  # beim zweiten Start ist sie schon da
+    assert [d["source_id"] for d in db.list_downloads()] == [None]
+
+
 def test_only_selected_songs(user, album):
     response = user.post("/api/download", json={"type": "album", "id": "70", "ids": ["3"]})
     assert response.json()["queued"] == 1

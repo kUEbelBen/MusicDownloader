@@ -2,6 +2,7 @@
   /** Anhören an der Songzeile: über dem Cover, oder als runder Knopf, wo es keins gibt. */
   import type { Track } from '../api/client'
   import { player } from '../audio/player.svelte'
+  import { coverOfTrack, hasPreview } from '../library/extras.svelte'
   import Cover from './Cover.svelte'
   import Icon from './Icon.svelte'
 
@@ -15,12 +16,12 @@
   class:cover
   class:current
   aria-label="„{track.title}“ {playing ? 'anhalten' : 'anhören'}"
-  title={track.preview
+  title={hasPreview(track)
     ? 'Reinhören (30 s Vorschau)'
     : 'Anhören (ganzer Song, lädt ein paar Sekunden)'}
   onclick={() => player.tap(track)}
 >
-  {#if cover}<Cover url={track.cover} size={48} />{/if}
+  {#if cover}<Cover url={coverOfTrack.get(track.id) ?? track.cover} size={48} />{/if}
   <span><Icon name={playing ? 'pause' : 'play'} size={cover ? 22 : 18} /></span>
 </button>
 
