@@ -28,7 +28,7 @@
     font-size: 12px;
     font-weight: 800;
     line-height: 1.4;
-    background: rgba(14, 14, 16, 0.86);
+    background: rgba(18, 18, 18, 0.86);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
 

@@ -108,7 +108,7 @@
     width: 100%;
     height: 48px;
     padding: 0 18px;
-    border: 1px solid #3a3940;
+    border: 1px solid var(--edge);
     border-radius: 999px;
     background: var(--field);
     color: var(--ink);
@@ -145,7 +145,7 @@
   }
 
   button:hover {
-    background: #313036;
+    background: #3a3a3a;
   }
 
   b {

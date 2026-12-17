@@ -24,114 +24,121 @@
   }
 </script>
 
-<main class="page">
-  <div class="hero">
-    <div>
-      <h1>Finden, laden, hören.</h1>
-      <p class="muted">
-        Melde dich mit deinem Navidrome-Konto an. Dein Passwort bleibt im Browser, geschickt wird
-        nur eine Prüfsumme davon.
-      </p>
-    </div>
-    <div class="tiles" aria-hidden="true">
-      <div style="background:#a395ff">Songs</div>
-      <div style="background:#ff8a7a">Alben</div>
-      <div style="background:#c8f45a">Laden</div>
-      <div style="background:#7ff0e6">Playlists</div>
-      <div style="background:#ffd88a">Suche</div>
-      <div style="background:#ff8ad8">Künstler</div>
-    </div>
-  </div>
-
+<main>
   <form onsubmit={submit}>
+    <img src="/icon.svg" alt="" width="72" height="72" />
+    <h1>MusicDownloader</h1>
+    <p class="muted">Melde dich mit deinem Navidrome-Konto an</p>
+
     <label>
       Benutzername
-      <input bind:value={name} autocomplete="username" autocapitalize="off" required />
+      <input
+        bind:value={name}
+        autocomplete="username"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        required
+      />
     </label>
     <label>
       Passwort
       <input type="password" bind:value={password} autocomplete="current-password" required />
     </label>
-    <button class="btn go" disabled={busy}>{busy ? 'Prüfe …' : 'Anmelden'}</button>
     <p class="error" role="alert">{error}</p>
+    <button class="btn go" disabled={busy}>{busy ? 'Prüfe …' : 'Anmelden'}</button>
+
+    <p class="note">Dein Passwort bleibt im Browser. Geschickt wird nur eine Prüfsumme davon.</p>
   </form>
 </main>
 
 <style>
-  .hero {
+  main {
+    min-height: 100dvh; /* dvh: sichtbare Höhe, auch wenn am Handy Leisten im Weg sind */
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(20px, 4vw, 56px);
-    align-items: end;
-  }
-
-  h1 {
-    font-size: clamp(36px, 6vw, 68px);
-  }
-
-  .hero p {
-    margin: 16px 0 0;
-    max-width: 46ch;
-  }
-
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    aspect-ratio: 3 / 2;
-    container-type: inline-size; /* damit die Schrift unten cqw benutzen kann */
-  }
-
-  .tiles div {
-    border-radius: 14px;
-    display: flex;
-    align-items: flex-end;
-    padding: 10px;
-    font-family: var(--head);
-    font-weight: 800;
-    /* Wächst mit der Breite der Kacheln, "Playlists" passt so immer ganz hinein */
-    font-size: clamp(11px, 3.9cqw, 20px);
-    line-height: 1;
-    color: #111;
-    overflow: hidden;
+    place-items: center;
+    padding: max(32px, env(safe-area-inset-top, 0px)) 24px
+      max(32px, env(safe-area-inset-bottom, 0px));
+    background: radial-gradient(
+        ellipse 900px 520px at 50% -120px,
+        color-mix(in srgb, var(--acc) 26%, transparent),
+        transparent
+      )
+      no-repeat;
   }
 
   form {
     display: grid;
-    gap: 14px;
-    max-width: 420px;
-    margin-top: clamp(28px, 4vw, 48px);
+    gap: 16px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  img {
+    justify-self: center;
+    border-radius: 17px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-size: clamp(24px, 7vw, 30px);
+    text-align: center;
+  }
+
+  .muted {
+    margin: -6px 0 16px;
+    text-align: center;
   }
 
   label {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     font-weight: 700;
     font-size: 14px;
   }
 
   input {
-    background: var(--field);
-    border: 1px solid #3a3940;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--bg);
     color: var(--ink);
-    border-radius: 10px;
-    padding: 12px;
     font-size: 16px; /* ab 16px zoomt iOS beim Antippen nicht hinein */
   }
 
-  .error {
-    color: var(--bad);
-    font-weight: 700;
-    min-height: 1.5em;
-    margin: 0;
+  input:hover {
+    border-color: var(--mute);
   }
 
-  @media (max-width: 720px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .tiles {
-      aspect-ratio: 3 / 1.4;
-    }
+  input:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+
+  .btn {
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  .error {
+    margin: 0;
+    color: var(--bad);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Ohne Fehler keine Lücke. Das Element bleibt da, damit Vorleseprogramme Neues melden. */
+  .error:empty {
+    margin-top: -16px;
+  }
+
+  .note {
+    margin: 8px 0 0;
+    color: var(--mute);
+    font-size: 13px;
+    text-align: center;
   }
 </style>

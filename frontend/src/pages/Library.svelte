@@ -105,7 +105,7 @@
     height: 52px;
     margin-top: 24px;
     padding: 0 22px;
-    border: 1px solid #3a3940;
+    border: 1px solid var(--edge);
     border-radius: 999px;
     background: var(--field);
     color: var(--ink);

@@ -40,13 +40,13 @@
   input::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--acc) var(--p), #4a4950 var(--p));
+    background: linear-gradient(to right, var(--acc) var(--p), var(--edge) var(--p));
   }
 
   input::-moz-range-track {
     height: 4px;
     border-radius: 999px;
-    background: #4a4950;
+    background: var(--edge);
   }
 
   input::-moz-range-progress {

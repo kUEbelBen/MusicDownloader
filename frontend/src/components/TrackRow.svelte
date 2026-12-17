@@ -143,10 +143,18 @@
     background: none;
     color: var(--mute);
     cursor: pointer;
+    transition:
+      box-shadow 0.15s,
+      color 0.15s;
   }
 
-  .add:hover {
-    color: var(--ink);
+  /* Ring statt Füllung, so groß wie der Kreis beim Herunterladen. Nur mit Maus: Am Handy
+     bliebe er nach dem Antippen stehen. Schatten nach innen, damit nichts verrutscht. */
+  @media (hover: hover) {
+    .add:hover {
+      box-shadow: inset 0 0 0 2px var(--ink);
+      color: var(--ink);
+    }
   }
 
   b,

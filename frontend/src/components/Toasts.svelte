@@ -28,7 +28,7 @@
   .toast {
     pointer-events: auto;
     max-width: 520px;
-    border: 1px solid #3a3940;
+    border: 1px solid var(--edge);
     background: #111;
     color: #fff;
     padding: 10px 18px;

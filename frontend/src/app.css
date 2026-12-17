@@ -1,16 +1,18 @@
-/* Gemeinsame Grundeinstellungen für die ganze Seite, übernommen von Navidrome
-   Wrapped: dunkler Grund, Unbounded für Überschriften, Inter Tight für Text. */
+/* Gemeinsame Grundeinstellungen für die ganze Seite: neutrales Dunkelgrau mit Spotify-Grün,
+   Unbounded für Überschriften, Inter Tight für Text. */
 
 :root {
   color-scheme: dark;
-  --bg: #0e0e10; /* Hintergrund */
-  --ink: #f4f1ea; /* Text */
-  --mute: #a7a3a0; /* gedämpfter Text */
-  --line: #2c2b30; /* Linien */
-  --field: #16171a; /* Eingabefelder */
-  --acc: #c8f45a; /* Akzent, auch "fertig" */
-  --busy: #ffd88a; /* läuft gerade */
-  --bad: #ff8a7a; /* Fehler und Löschen */
+  --bg: #121212; /* Hintergrund */
+  --ink: #ffffff; /* Text */
+  --mute: #b3b3b3; /* gedämpfter Text */
+  --line: #2a2a2a; /* Linien */
+  --field: #1c1c1c; /* Eingabefelder und Karten */
+  --raised: #282828; /* was darüber liegt: Panels, Player, Karte unter der Maus */
+  --edge: #4d4d4d; /* Ränder von Feldern und Knöpfen */
+  --acc: #1ed760; /* Akzent, auch "fertig" */
+  --busy: #ff9f1c; /* läuft gerade */
+  --bad: #ff4545; /* Fehler und Löschen */
   --head: Unbounded, system-ui, sans-serif;
   --text: 'Inter Tight', system-ui, sans-serif;
 }
@@ -87,7 +89,7 @@ h1 {
 .btn.ghost {
   background: transparent;
   color: var(--ink);
-  border: 1px solid #4a4950;
+  border: 1px solid var(--edge);
 }
 
 .btn.sm {

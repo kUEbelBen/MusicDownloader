@@ -112,7 +112,7 @@
     inset: auto 0 0;
     padding: 10px max(5vw, 16px, env(safe-area-inset-left, 0px))
       calc(4px + env(safe-area-inset-bottom, 0px));
-    background: #222125;
+    background: var(--raised);
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
     animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);

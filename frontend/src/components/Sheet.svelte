@@ -84,7 +84,7 @@
     padding: 0;
     border: 0;
     border-radius: 26px 26px 0 0;
-    background: #222125;
+    background: var(--raised);
     color: var(--ink);
     transform: translateY(var(--drag));
     transition: transform 0.2s;
@@ -144,7 +144,7 @@
     width: 44px;
     height: 5px;
     border-radius: 999px;
-    background: #55545c;
+    background: #5e5e5e;
   }
 
   h2 {

@@ -116,7 +116,7 @@
   }
 
   article:hover {
-    background: #1e1f23;
+    background: var(--raised);
     transform: translateY(-3px);
   }
 
@@ -192,7 +192,7 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: rgba(14, 14, 16, 0.86);
+    background: rgba(18, 18, 18, 0.86);
     color: var(--ink);
     cursor: pointer;
     transition:
