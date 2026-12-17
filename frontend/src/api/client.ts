@@ -12,6 +12,8 @@ import type { components } from './schema'
 type Schemas = components['schemas']
 export type UserInfo = Schemas['UserInfo']
 export type Track = Schemas['Track']
+/** Das Nötigste, um zu erkennen, ob ein Song schon da ist. Jeder Track passt auch. */
+export type Song = Schemas['PlaylistSong']
 export type Album = Schemas['Album']
 export type Playlist = Schemas['Playlist']
 export type Artist = Schemas['Artist']
@@ -158,6 +160,11 @@ export function trackArtists(ids: string[]): Promise<Record<string, Schemas['Tra
 /** Alle Hauptkünstler je Album, nur bei Gemeinschaftsalben (höchstens 50 IDs) */
 export function albumArtists(ids: string[]): Promise<Record<string, string[]>> {
   return get(`/album-artists?ids=${ids.join(',')}`)
+}
+
+/** Songs je Playlist, jeder einmal (höchstens 10 IDs) */
+export function playlistTracks(ids: string[]): Promise<Record<string, Song[]>> {
+  return get(`/playlist-tracks?ids=${ids.join(',')}`)
 }
 
 /** Ursprüngliche Erscheinungsdaten je Album (höchstens 12 IDs) */

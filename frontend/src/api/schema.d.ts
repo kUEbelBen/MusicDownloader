@@ -309,6 +309,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/playlist-tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Playlist Tracks
+         * @description Songs für Playlist-Karten (kommagetrennte Playlist-IDs, max. 10).
+         */
+        get: operations["playlist_tracks_api_playlist_tracks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/album-years": {
         parameters: {
             query?: never;
@@ -751,6 +771,22 @@ export interface components {
              * @default 0
              */
             folders: number;
+        };
+        /**
+         * PlaylistSong
+         * @description Gerade genug, um zu erkennen, ob der Song schon da ist.
+         */
+        PlaylistSong: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Album */
+            album: string | null;
+            /** Artists */
+            artists: string[];
+            /** Duration Ms */
+            duration_ms: number | null;
         };
         /** ResolvedLink */
         ResolvedLink: {
@@ -1344,6 +1380,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: components["schemas"]["TrackArtists"];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    playlist_tracks_api_playlist_tracks_get: {
+        parameters: {
+            query: {
+                ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["PlaylistSong"][];
                     };
                 };
             };

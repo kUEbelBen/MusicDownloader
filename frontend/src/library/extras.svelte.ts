@@ -7,7 +7,15 @@
  */
 import { SvelteMap, SvelteSet } from 'svelte/reactivity'
 
-import { albumArtists, albumDates, detail, trackArtists, type Track } from '../api/client'
+import {
+  albumArtists,
+  albumDates,
+  detail,
+  playlistTracks,
+  trackArtists,
+  type Song,
+  type Track,
+} from '../api/client'
 
 /** Titel-ID → alle Künstler (leer: nur einer, steht schon da) */
 export const artistsOfTrack = new SvelteMap<string, string[]>()
@@ -17,6 +25,8 @@ export const coverOfTrack = new SvelteMap<string, string>()
 const previewFound = new SvelteSet<string>()
 /** Album-ID → alle Hauptkünstler (leer: nur einer) */
 export const artistsOfAlbum = new SvelteMap<string, string[]>()
+/** Playlist-ID → ihre Songs, jeder einmal */
+export const songsOfPlaylist = new SvelteMap<string, Song[]>()
 /** Album-ID → ursprüngliches Datum (leer: keins gefunden) */
 export const dateOfAlbum = new SvelteMap<string, string>()
 /** Album-ID → Titelanzahl, wo die Liste keine nennt */
@@ -68,6 +78,15 @@ export function loadAlbumArtists(ids: string[]): Promise<void> {
     const found = await albumArtists(batch)
     for (const id of batch) artistsOfAlbum.set(id, found[id] ?? [])
   })
+}
+
+/** Für "3/50" auf den Karten: Welche Songs sind in diesen Playlists? */
+export function loadPlaylistTracks(ids: string[], needed: () => boolean): Promise<void> {
+  const load = async (batch: string[]) => {
+    const found = await playlistTracks(batch)
+    for (const id of batch) if (found[id]) songsOfPlaylist.set(id, found[id])
+  }
+  return fill('playlist', ids, songsOfPlaylist, 5, load, needed)
 }
 
 /**

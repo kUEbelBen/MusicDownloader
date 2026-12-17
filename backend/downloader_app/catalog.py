@@ -58,7 +58,8 @@ class Deezer:
 
     # ---------- HTTP ----------
 
-    def _get(self, path: str, params: dict | None = None, fresh: bool = False) -> dict:
+    def _get(self, path: str, params: dict | None = None, fresh: bool = False, keep: bool = True) -> dict:
+        """Anfrage an Deezer. fresh: nicht aus dem Zwischenspeicher, keep=False: nicht hineinlegen."""
         url = path if path.startswith("http") else f"{API}{path}"
         # Achtung: httpx.URL(url, params=None) wirft die Query aus url weg (z. B. index= bei „next“)
         key = str(httpx.URL(url, params=params)) if params else url
@@ -88,9 +89,10 @@ class Deezer:
                 if code == 800:
                     raise CatalogError("Bei Deezer nicht gefunden", 404)
                 raise CatalogError(f"Deezer-Fehler: {err.get('message') or code}", 502)
-            if len(self._cache) > 3000:
-                self._cache.clear()
-            self._cache[key] = (time.time(), data)
+            if keep:
+                if len(self._cache) > 3000:
+                    self._cache.clear()
+                self._cache[key] = (time.time(), data)
             return data
         raise CatalogError("Deezer ist gerade überlastet – bitte kurz warten", 429)
 
@@ -309,6 +311,25 @@ class Deezer:
         # von Deezer kommen nur die Metadaten, das Audio von YouTube
         info["tracks"] = [self._track(t) for t in self._pages(f"/playlist/{playlist_id}/tracks") if t.get("id")]
         return info
+
+    def playlist_tracks(self, playlist_ids: list[str]) -> dict[str, list[dict]]:
+        """Die Songs je Playlist, jeder einmal und nur mit dem, woran man erkennt, ob er schon da ist
+        – für „3/50“ auf den Karten. Was nicht geladen werden konnte, fehlt im Ergebnis."""
+        def one(pid):
+            try:
+                # Alles mit einer Anfrage (so viele wie _pages höchstens holt). Nicht merken: Die
+                # Antwort ist bei großen Playlists mehrere MB groß, gebraucht wird nur wenig davon.
+                data = self._get(f"/playlist/{pid}/tracks", {"limit": 2000}, keep=False)
+            except CatalogError:
+                return pid, None
+            songs = {}
+            for raw in data.get("data") or []:
+                if raw.get("id"):
+                    t = self._track(raw)
+                    songs[t["id"]] = {k: t[k] for k in ("id", "title", "album", "artists", "duration_ms")}
+            return pid, list(songs.values())
+        with ThreadPoolExecutor(4) as ex:
+            return {pid: songs for pid, songs in ex.map(one, playlist_ids) if songs is not None}
 
     def artist(self, artist_id: str) -> dict:
         a = self._get(f"/artist/{artist_id}")

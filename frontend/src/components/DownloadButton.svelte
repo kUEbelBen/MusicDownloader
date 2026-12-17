@@ -1,23 +1,25 @@
 <script lang="ts">
   /** Runder Knopf an der Songzeile: laden, lädt gerade, schon da. */
   import { library } from '../library/library.svelte'
-  import { isActive } from '../library/have'
+  import type { Track } from '../api/client'
+  import { findDone, isActive } from '../library/have'
   import Icon from './Icon.svelte'
   import Spinner from './Spinner.svelte'
 
-  let { id, title }: { id: string; title: string } = $props()
+  let { track }: { track: Track } = $props()
 
   let sending = $state(false)
-  const entry = $derived(library.byTrack.get(id))
+  const entry = $derived(library.byTrack.get(track.id))
+  const done = $derived(findDone(track, library.done))
 
   async function start() {
     sending = true
-    await library.download({ type: 'track', id })
+    await library.download({ type: 'track', id: track.id })
     sending = false
   }
 </script>
 
-{#if entry?.status === 'done'}
+{#if done}
   <span class="round done" role="img" aria-label="Schon heruntergeladen" title="Bereits geladen">
     <Icon name="check" />
   </span>
@@ -26,7 +28,12 @@
     <Spinner />
   </span>
 {:else}
-  <button class="round" aria-label="„{title}“ herunterladen" title="Herunterladen" onclick={start}>
+  <button
+    class="round"
+    aria-label="„{track.title}“ herunterladen"
+    title="Herunterladen"
+    onclick={start}
+  >
     <Icon name="download" />
   </button>
 {/if}

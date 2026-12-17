@@ -16,7 +16,7 @@
   import TrackRow from '../components/TrackRow.svelte'
   import { openAddTo } from '../library/addto.svelte'
   import { dateOfAlbum, loadAlbumDates, loadTrackArtists } from '../library/extras.svelte'
-  import { countTracks } from '../library/have'
+  import { countSongs, countTracks } from '../library/have'
   import { library } from '../library/library.svelte'
   import { countReleases, filterReleases, newestFirst, RELEASE_LABEL } from '../library/releases'
   import { EMPTY, select } from '../library/selection'
@@ -86,7 +86,10 @@
       .filter(Boolean)
       .join(' · ')
   })
-  const have = $derived(data?.type === 'album' ? countTracks(data.tracks, library.items) : 0)
+  const have = $derived.by(() => {
+    if (data?.type === 'album') return countTracks(data.tracks, library.done)
+    return data?.type === 'playlist' ? countSongs(data.tracks, library.done) : 0
+  })
 
   const albums = $derived.by(() => {
     if (data?.type !== 'artist') return []
@@ -135,11 +138,11 @@
         <p class="muted description">{data.description}</p>
       {/if}
       {#if have}
-        <p class="have" class:all={have >= data.tracks.length}>
-          {#if have >= data.tracks.length}
+        <p class="have" class:all={have >= songs}>
+          {#if have >= songs}
             <Icon name="check" size={15} />Komplett heruntergeladen
           {:else}
-            {have} von {data.tracks.length} Titeln schon heruntergeladen
+            {have} von {songs} Titeln schon heruntergeladen
           {/if}
         </p>
       {/if}

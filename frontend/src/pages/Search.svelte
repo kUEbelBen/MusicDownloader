@@ -12,7 +12,12 @@
   import Spinner from '../components/Spinner.svelte'
   import TrackRow from '../components/TrackRow.svelte'
   import { isDeezerLink } from '../format'
-  import { loadAlbumArtists, loadAlbumDates, loadTrackArtists } from '../library/extras.svelte'
+  import {
+    loadAlbumArtists,
+    loadAlbumDates,
+    loadPlaylistTracks,
+    loadTrackArtists,
+  } from '../library/extras.svelte'
   import { library } from '../library/library.svelte'
   import { filterReleases } from '../library/releases'
   import { nav } from '../nav.svelte'
@@ -110,6 +115,7 @@
     const albumIds = ids(results.album).slice(0, shown.cards)
     void loadAlbumArtists(albumIds)
     void loadAlbumDates(albumIds, () => request === latest)
+    void loadPlaylistTracks(ids(results.playlist).slice(0, shown.cards), () => request === latest)
   }
 
   function choose(next: Tab) {

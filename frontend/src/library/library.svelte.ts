@@ -11,7 +11,7 @@ import {
 } from '../api/client'
 import { messageOf, toast } from '../toasts.svelte'
 import { alreadyThere, newEvents } from './events'
-import { countBusy } from './have'
+import { countBusy, indexDone } from './have'
 
 const FAST = 1500 // solange etwas lädt
 const SLOW = 10_000
@@ -31,6 +31,7 @@ class Library {
     return map
   })
   busy = $derived(countBusy(this.items))
+  done = $derived(indexDone(this.items))
 
   #timer: ReturnType<typeof setTimeout> | undefined
   #lastEvent: number | null = null

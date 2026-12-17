@@ -75,7 +75,7 @@
     >
       <Icon name="plus" />
     </button>
-    <DownloadButton id={track.id} title={track.title} />
+    <DownloadButton {track} />
   </div>
 </li>
 

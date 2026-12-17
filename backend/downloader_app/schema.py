@@ -118,6 +118,15 @@ class TrackArtists(BaseModel):
     preview: bool  # auch true, wenn nur eine andere Ausgabe des Songs eine Hörprobe hat
 
 
+class PlaylistSong(BaseModel):
+    """Gerade genug, um zu erkennen, ob der Song schon da ist."""
+    id: str
+    title: str
+    album: str | None
+    artists: list[str]
+    duration_ms: int | None
+
+
 class ResolvedLink(BaseModel):
     type: Kind
     id: str

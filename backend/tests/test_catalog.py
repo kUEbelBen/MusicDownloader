@@ -9,7 +9,7 @@ def deezer(monkeypatch):
     """Deezer ohne Internet: antwortet aus `answers`, alles andere gibt es nicht."""
     answers: dict[str, dict] = {}
 
-    def get(self, path, params=None, fresh=False):
+    def get(self, path, params=None, fresh=False, keep=True):
         if path not in answers:
             raise CatalogError("Bei Deezer nicht gefunden", 404)
         return answers[path]
@@ -78,3 +78,13 @@ def test_other_album_errors_are_passed_on(deezer, monkeypatch):
     with pytest.raises(CatalogError) as error:
         catalog.track("1")
     assert error.value.status == 429
+
+
+def test_playlist_tracks_lists_every_song_once(deezer):
+    catalog, answers = deezer
+    answers["/playlist/5/tracks"] = {"data": [track(readable=True), {"id": 2}, track(readable=True)]}
+    found = catalog.playlist_tracks(["5", "6"])
+    assert list(found) == ["5"]  # 6 gibt es nicht
+    assert [t["id"] for t in found["5"]] == ["1", "2"]
+    assert found["5"][0] == {"id": "1", "title": "DNA", "album": "Zukunft", "artists": ["Huebi"],
+                              "duration_ms": None}

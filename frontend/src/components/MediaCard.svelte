@@ -7,8 +7,9 @@
     dateOfAlbum,
     loadAlbumTotal,
     totalOfAlbum,
+    songsOfPlaylist,
   } from '../library/extras.svelte'
-  import { albumHave, albumKey, badge } from '../library/have'
+  import { albumHave, albumKey, badge, countSongs } from '../library/have'
   import { library } from '../library/library.svelte'
   import { RELEASE_LABEL } from '../library/releases'
   import { followLink } from '../nav.svelte'
@@ -39,23 +40,23 @@
       .join(' · ')
   })
 
+  // Welche Songs in einer Playlist sind, lädt die Suche nach. Bis dahin: keine Zahl
+  const songs = $derived(item.type === 'playlist' ? (songsOfPlaylist.get(item.id) ?? []) : [])
   const have = $derived(
     item.type === 'album'
       ? albumHave(library.albums, item.id, albumKey(item.title, item.artist_name ?? item.subtitle))
-      : 0,
+      : countSongs(songs, library.done),
   )
   const total = $derived(
-    item.type === 'album' ? item.total_tracks || (totalOfAlbum.get(item.id) ?? null) : null,
-  )
-  const mark = $derived(
     item.type === 'album'
-      ? badge(library.busy.get(`album:${item.id}`) ?? 0, have, total)
-      : badge(library.busy.get(`playlist:${item.id}`) ?? 0, 0, null),
+      ? item.total_tracks || (totalOfAlbum.get(item.id) ?? null)
+      : songs.length || null,
   )
+  const mark = $derived(badge(library.busy.get(`${item.type}:${item.id}`) ?? 0, have, total))
 
   // Nur nachfragen, wenn vom Album schon etwas geladen ist und die Anzahl fehlt
   $effect(() => {
-    if (have && !total) void loadAlbumTotal(item.id)
+    if (item.type === 'album' && have && !total) void loadAlbumTotal(item.id)
   })
 
   let sending = $state(false)

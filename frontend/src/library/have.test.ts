@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { albumHave, albumKey, badge, countBusy, countTracks } from './have'
+import {
+  albumHave,
+  albumKey,
+  badge,
+  countBusy,
+  countSongs,
+  countTracks,
+  findDone,
+  indexDone,
+} from './have'
 import { makeDownload, makeTrack } from './testdata'
 
 describe('badge', () => {
@@ -50,24 +59,53 @@ describe('countBusy', () => {
   })
 })
 
+describe('findDone', () => {
+  const done = indexDone([makeDownload({ artist: 'Huebi, RAF Camora' })])
+  it('findet eine andere Ausgabe mit anderer ID', () => {
+    expect(findDone(makeTrack({ id: '99' }), done)).toBeDefined()
+  })
+  it('auch wenn die Gäste einmal im Namen stehen', () => {
+    const other = { id: '99', title: 'DNA (feat. RAF Camora)', album: 'Zukunft (feat. RAF Camora)' }
+    expect(findDone(makeTrack(other), done)).toBeDefined()
+  })
+  it('anderes Album, anderer Künstler oder andere Länge: nicht derselbe', () => {
+    expect(findDone(makeTrack({ id: '99', album: 'Best Of' }), done)).toBeUndefined()
+    expect(findDone(makeTrack({ id: '99', artists: ['ClockClock'] }), done)).toBeUndefined()
+    expect(findDone(makeTrack({ id: '99', duration_ms: 240_000 }), done)).toBeUndefined()
+  })
+})
+
+describe('countSongs', () => {
+  it('zählt nur fertige und doppelte nur einmal', () => {
+    const done = indexDone([
+      makeDownload(),
+      makeDownload({ track_id: '2', title: 'B', status: 'queued' }),
+    ])
+    const songs = [makeTrack(), makeTrack(), makeTrack({ id: '2', title: 'B' })]
+    expect(countSongs(songs, done)).toBe(1)
+  })
+})
+
 describe('countTracks', () => {
   it('findet Titel über die ID', () => {
-    expect(countTracks([makeTrack(), makeTrack({ id: '2', title: 'B' })], [makeDownload()])).toBe(1)
+    expect(
+      countTracks([makeTrack(), makeTrack({ id: '2', title: 'B' })], indexDone([makeDownload()])),
+    ).toBe(1)
   })
   it('findet dieselben Songs aus einer anderen Ausgabe des Albums', () => {
-    expect(countTracks([makeTrack({ id: '99' })], [makeDownload()])).toBe(1)
+    expect(countTracks([makeTrack({ id: '99' })], indexDone([makeDownload()]))).toBe(1)
   })
   it('gleichnamiges Album eines anderen Künstlers zählt nicht', () => {
     const other = makeTrack({ id: '99', artists: ['ClockClock'] })
-    expect(countTracks([other], [makeDownload()])).toBe(0)
+    expect(countTracks([other], indexDone([makeDownload()]))).toBe(0)
   })
   it('zählt jede Datei nur einmal', () => {
     const items = [makeDownload(), makeDownload({ id: 2, track_id: '2' })]
-    expect(countTracks([makeTrack(), makeTrack({ id: '2' })], items)).toBe(1)
+    expect(countTracks([makeTrack(), makeTrack({ id: '2' })], indexDone(items))).toBe(1)
   })
   it('Fehler zählen nicht, auch wenn der Song früher schon geladen wurde', () => {
     const items = [makeDownload({ id: 2, status: 'error', file_path: null }), makeDownload()]
-    expect(countTracks([makeTrack()], items)).toBe(1)
-    expect(countTracks([makeTrack()], items.slice(0, 1))).toBe(0)
+    expect(countTracks([makeTrack()], indexDone(items))).toBe(1)
+    expect(countTracks([makeTrack()], indexDone(items.slice(0, 1)))).toBe(0)
   })
 })

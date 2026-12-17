@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException, Path, Query
 
 from ..catalog import CatalogError, catalog
 from ..schema import (
-    AlbumDetail, ArtistDetail, Kind, PlaylistDetail, ResolvedLink, SearchResults, Track, TrackArtists,
+    AlbumDetail, ArtistDetail, Kind, PlaylistDetail, PlaylistSong, ResolvedLink, SearchResults, Track,
+    TrackArtists,
 )
 
 router = APIRouter(prefix="/api", tags=["catalog"])
@@ -53,6 +54,12 @@ def album_artists(ids: str) -> dict[str, list[str]]:
 def track_artists(ids: str):
     """Alle Künstler für Songzeilen (kommagetrennte Titel-IDs, max. 50)."""
     return _call(catalog.track_artists, _ids(ids, 50))
+
+
+@router.get("/playlist-tracks", response_model=dict[str, list[PlaylistSong]])
+def playlist_tracks(ids: str):
+    """Songs für Playlist-Karten (kommagetrennte Playlist-IDs, max. 10)."""
+    return _call(catalog.playlist_tracks, _ids(ids, 10))
 
 
 @router.get("/album-years")
